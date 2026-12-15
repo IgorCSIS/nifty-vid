@@ -1,5 +1,4 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
 import { fileURLToPath } from "node:url";
 
 // GitHub Pages serves project sites under a subpath like `https://igorcsis.github.io/nifty-vid/`.
@@ -10,13 +9,13 @@ const isProd = process.env.NODE_ENV === "production";
 export default defineConfig({
   site: "https://igorcsis.github.io",
   base: isProd ? "/nifty-vid" : "/",
-  integrations: [tailwind({
-    // We use Tailwind's @tailwind directives inside our own CSS file rather than
-    // letting the integration inject a default stylesheet. That gives us control
-    // over the order custom CSS and Tailwind utilities are loaded in.
-    applyBaseStyles: false,
-  })],
   vite: {
+    build: {
+      // Keep min-width media queries. Without this, the CSS minifier in Astro 7
+      // rewrites them as (width>=...) range syntax, which Safari before 16.4
+      // ignores, so older iPhones would get the mobile layout at every width.
+      cssTarget: ["chrome87", "edge88", "firefox78", "safari14"],
+    },
     // tsconfig's "paths" entry is read by the TypeScript checker but NOT by Vite,
     // which is what actually resolves imports at dev/build time. We have to repeat
     // the alias here so `@/foo` works inside frontmatter, scripts, and component
